@@ -1,6 +1,10 @@
 import { logoImage } from "../../lib/images";
 
-export default function Logo({ size = "medium", className = "" }) {
+export default function Logo({
+  size = "medium",
+  className = "",
+  loading = "lazy",
+}) {
   const sizeClasses = {
     small: "h-8",
     medium: "h-10",
@@ -12,7 +16,7 @@ export default function Logo({ size = "medium", className = "" }) {
       src={logoImage.src}
       alt={logoImage.alt}
       className={`${sizeClasses[size]} ${className}`}
-      loading="lazy"
+      loading={loading}
       decoding="async"
     />
   );

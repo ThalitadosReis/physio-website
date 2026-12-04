@@ -1,61 +1,80 @@
+// Photos come from Pexels, which resizes and compresses on request. Each photo
+// carries a srcSet so the browser downloads only the width it needs, instead
+// of the 4000–5500px originals (1–3 MB each).
+
 export const logoImage = {
-  src: "/logo.png",
+  src: "/logo-96.png",
   alt: "Physio+ logo",
 };
 
-export const heroImage = {
-  src: "https://images.pexels.com/photos/5793681/pexels-photo-5793681.jpeg?_gl=1*cwxc9w*_ga*MTE1NTcwMTQwLjE3NTU4ODU3NjQ.*_ga_8JE65Q40S6*czE3NTgwNTA5MTUkbzckZzEkdDE3NTgwNTA5MTYkajU5JGwwJGgw",
-  alt: "Physiotherapist assisting a client with stretching exercises",
+const pexelsUrl = (id, width) =>
+  `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${width}`;
+
+const WIDTHS = [480, 800, 1200, 1600, 2000];
+
+// `ratio` is the original photo's width ÷ height. Landscape shots cropped into
+// tall frames need a wider file than the frame itself; see coverSizes.
+const photo = (id, ratio, alt) => ({
+  src: pexelsUrl(id, 800),
+  srcSet: WIDTHS.map((w) => `${pexelsUrl(id, w)} ${w}w`).join(", "),
+  ratio,
+  alt,
+});
+
+/**
+ * `sizes` for an <img> with object-cover. `frame` is the box's height ÷ width;
+ * `slots` are [media query, CSS width] pairs, last one without a query.
+ * A landscape photo in a tall box is scaled up to fill the height, so it
+ * needs proportionally more pixels than the box width.
+ */
+export const coverSizes = (image, frame, slots) => {
+  const factor = Math.max(1, image.ratio * frame);
+  return slots
+    .map(([query, width]) => {
+      const value =
+        factor === 1 ? width : `calc(${width} * ${factor.toFixed(2)})`;
+      return query ? `${query} ${value}` : value;
+    })
+    .join(", ");
 };
 
-export const servicesFeatureImage = {
-  src: "https://images.pexels.com/photos/5793901/pexels-photo-5793901.jpeg?_gl=1*wv0l01*_ga*MTE1NTcwMTQwLjE3NTU4ODU3NjQ.*_ga_8JE65Q40S6*czE3NTgyMTc4MDckbzEwJGcxJHQxNzU4MjE3OTU0JGo2MCRsMCRoMA..",
-  alt: "Manual therapy session focused on shoulder mobility",
-};
+export const heroImage = photo(
+  5793681,
+  3 / 2,
+  "Physiotherapist assisting a client with stretching exercises",
+);
 
-export const practitionerPortraitImage = {
-  src: "https://images.pexels.com/photos/5793894/pexels-photo-5793894.jpeg?_gl=1*r16md7*_ga*MTE1NTcwMTQwLjE3NTU4ODU3NjQ.*_ga_8JE65Q40S6*czE3NTgwMzc4NTckbzQkZzEkdDE3NTgwMzc4ODAkajM3JGwwJGgw",
-  alt: "Lead physiotherapist smiling in the clinic",
-};
-
-export const contactHeroImage = {
-  src: "https://images.pexels.com/photos/5793787/pexels-photo-5793787.jpeg?_gl=1*qbt5vc*_ga*MTE1NTcwMTQwLjE3NTU4ODU3NjQ.*_ga_8JE65Q40S6*czE3NTgwNDYxNDgkbzYkZzEkdDE3NTgwNDYxNDkkajU5JGwwJGgw",
-  alt: "Physiotherapist discussing treatment details with a patient",
-};
-
-export const bookingModalImage = {
-  src: "https://images.pexels.com/photos/5793784/pexels-photo-5793784.jpeg?_gl=1*ipudto*_ga*MTE1NTcwMTQwLjE3NTU4ODU3NjQ.*_ga_8JE65Q40S6*czE3NTgyMTc4MDckbzEwJGcxJHQxNzU4MjE5Mzk5JGo0NiRsMCRoMA",
-  alt: "Treatment room prepared for a physiotherapy appointment",
-};
-
-export const servicesOverviewImage = {
-  src: "https://images.pexels.com/photos/5793899/pexels-photo-5793899.jpeg?_gl=1*1lwaveg*_ga*MTE1NTcwMTQwLjE3NTU4ODU3NjQ.*_ga_8JE65Q40S6*czE3NTgzMjExNzYkbzEzJGcxJHQxNzU4MzIxMjM4JGo1OSRsMCRoMA..",
-  alt: "Physiotherapist providing a back massage to a patient",
-};
+export const practitionerPortraitImage = photo(
+  5793894,
+  2 / 3,
+  "Lead physiotherapist smiling in the clinic",
+);
 
 export const serviceImages = {
-  chiropractic: {
-    src: "https://images.pexels.com/photos/5793911/pexels-photo-5793911.jpeg",
-    alt: "Chiropractor adjusting a patient's spine",
-  },
-  acupuncture: {
-    src: "https://images.pexels.com/photos/6076122/pexels-photo-6076122.jpeg",
-    alt: "Acupuncturist placing needles on a patient's back",
-  },
-  massageTherapy: {
-    src: "https://images.pexels.com/photos/6560304/pexels-photo-6560304.jpeg",
-    alt: "Massage therapist working on shoulder muscles",
-  },
-  physiotherapy: {
-    src: "https://images.pexels.com/photos/5794057/pexels-photo-5794057.jpeg",
-    alt: "Physiotherapist guiding a patient through leg exercises",
-  },
-  osteopathy: {
-    src: "https://images.pexels.com/photos/5794058/pexels-photo-5794058.jpeg",
-    alt: "Osteopath performing manual manipulation on a patient",
-  },
-  lymphaticDrainage: {
-    src: "https://images.pexels.com/photos/9336024/pexels-photo-9336024.jpeg",
-    alt: "Therapist performing a lymphatic drainage massage",
-  },
+  chiropractic: photo(5793911, 2 / 3, "Chiropractor adjusting a patient's spine"),
+  acupuncture: photo(
+    6076122,
+    2 / 3,
+    "Acupuncturist placing needles on a patient's back",
+  ),
+  massageTherapy: photo(
+    6560304,
+    2 / 3,
+    "Massage therapist working on shoulder muscles",
+  ),
+  physiotherapy: photo(
+    5794057,
+    3 / 2,
+    "Physiotherapist guiding a patient through leg exercises",
+  ),
+  osteopathy: photo(
+    5794058,
+    3 / 2,
+    "Osteopath performing manual manipulation on a patient",
+  ),
+  lymphaticDrainage: photo(
+    9336024,
+    2 / 3,
+    "Therapist performing a lymphatic drainage massage",
+  ),
 };

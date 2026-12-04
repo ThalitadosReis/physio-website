@@ -1,15 +1,19 @@
 import Hero from "../components/home/Hero";
-import About from "../components/home/About";
-import Services from "../components/home/Services";
-import Contact from "../components/home/Contact";
+import FirstVisit from "../components/home/FirstVisit";
+import Treatments from "../components/home/Treatments";
+import Practitioner from "../components/home/Practitioner";
+import BeforeYouBook from "../components/home/BeforeYouBook";
+import BookingBand from "../components/home/BookingBand";
 
 export default function Homepage() {
   return (
     <>
       <Hero />
-      <About />
-      <Services />
-      <Contact />
+      <FirstVisit />
+      <Treatments />
+      <Practitioner />
+      <BeforeYouBook />
+      <BookingBand />
     </>
   );
 }

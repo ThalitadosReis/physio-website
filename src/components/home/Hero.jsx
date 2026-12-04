@@ -1,68 +1,124 @@
 import { Link } from "react-router-dom";
-import { ArrowDownIcon } from "@phosphor-icons/react";
-import { motion } from "motion/react";
-import { heroImage } from "../../lib/images";
-import Reveal from "../Reveal";
+import { motion, useReducedMotion } from "motion/react";
+import { heroImage, coverSizes } from "../../lib/images";
 import Button from "../ui/Button";
 
+const EASE = [0.22, 1, 0.36, 1];
+
 export default function Hero() {
+  const reduceMotion = useReducedMotion();
+
+  const enter = (delay) =>
+    reduceMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 16 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.9, delay, ease: EASE },
+        };
+
   return (
-    <section className="relative flex min-h-screen items-center bg-mauve-50">
-      <div className="max-w-7xl mx-auto px-6 lg:px-12">
-        <div className="flex flex-col items-center lg:flex-row gap-8 lg:gap-16">
-          <Reveal direction="left" className="w-full lg:flex-1">
-            <div className="mb-8 max-w-xl space-y-5 text-center lg:text-left ">
-              <h1 className="font-display text-4xl md:text-6xl lg:text-7xl leading-[0.95] text-mauve-800">
-                Helping You Achieve Optimal Wellbeing
-              </h1>
-              <p className="mx-auto text-base md:text-lg text-mauve-800/80">
-                Expert physiotherapy care tailored to your needs. Get back to
-                doing what you love with our evidence-based treatments.
-              </p>
-            </div>
+    <section aria-labelledby="hero-heading" className="w-full">
+      <div className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden bg-mauve-800">
+        <motion.img
+          src={heroImage.src}
+          srcSet={heroImage.srcSet}
+          sizes={coverSizes(heroImage, 1.6, [[null, "100vw"]])}
+          alt={heroImage.alt}
+          width="2000"
+          height="1333"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[62%_40%] lg:object-[50%_38%]"
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          {...(reduceMotion
+            ? {}
+            : {
+                initial: { scale: 1.08 },
+                animate: { scale: 1 },
+                transition: { duration: 1.8, ease: EASE },
+              })}
+        />
 
-            <div className="flex flex-col items-center lg:items-start">
-              <Button as={Link} to="/contact" variant="primary" showIcon>
-                Book an Appointment
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(57_43_64/0.92)_0%,rgb(57_43_64/0.55)_40%,rgb(57_43_64/0.05)_75%)] lg:bg-[linear-gradient(to_top,rgb(57_43_64/0.85)_0%,rgb(57_43_64/0.25)_45%,transparent_70%),linear-gradient(to_right,rgb(57_43_64/0.6)_0%,transparent_60%)]"
+        />
+
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 -z-10 h-40 bg-[linear-gradient(to_bottom,rgb(57_43_64/0.55),transparent)]"
+        />
+
+        <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 pt-40 pb-8 sm:px-8 sm:pb-12 lg:grid-cols-12 lg:items-end lg:gap-16 lg:px-12 lg:pb-16">
+          <div className="lg:col-span-8">
+            <motion.h1
+              {...enter(0.35)}
+              id="hero-heading"
+              className="max-w-[11ch] font-display text-[3.25rem] font-light leading-[0.9] tracking-[-0.02em] text-white text-balance sm:text-7xl lg:text-[5.75rem] xl:text-[6.5rem]"
+            >
+              Get back to doing what you love.
+            </motion.h1>
+
+            <motion.p
+              {...enter(0.5)}
+              className="mt-6 max-w-[36ch] font-ui text-base leading-relaxed text-mauve-100 sm:mt-8 sm:text-lg"
+            >
+              Physiotherapy and osteopathy in central Zurich, planned around
+              your body, your goals and your pace of recovery.
+            </motion.p>
+
+            <motion.div
+              {...enter(0.62)}
+              className="mt-8 flex flex-col gap-5 sm:mt-10 sm:flex-row sm:items-center sm:gap-8"
+            >
+              <Button
+                as={Link}
+                to="/contact"
+                variant="inverse"
+                className="max-sm:w-full"
+              >
+                Book an appointment
               </Button>
-            </div>
-          </Reveal>
+              <a
+                href="#treatments"
+                className="w-fit self-center rounded-sm font-ui text-sm font-medium text-white underline decoration-white/40 underline-offset-[6px] transition-colors duration-300 hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:self-auto"
+              >
+                See treatments and prices
+              </a>
+            </motion.div>
+          </div>
 
-          <Reveal
-            className="relative hidden w-full lg:block lg:flex-1"
-            direction="right"
-            delay={0.1}
+          <motion.dl
+            {...enter(0.75)}
+            className="hidden border border-white/15 bg-mauve-900/35 p-6 font-ui text-sm backdrop-blur-md lg:col-span-4 lg:block lg:justify-self-end xl:w-80"
           >
-            <div className="w-full h-[600px] rounded-t-full overflow-hidden">
-              <img
-                src={heroImage.src}
-                alt={heroImage.alt}
-                className="w-full h-full object-cover object-[25%_35%] rounded-lg"
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-              />
+            <div>
+              <dt className="text-mauve-200">Clinic</dt>
+              <dd className="mt-1 text-white">
+                Bahnhofstrasse 1, 8001 Zurich
+              </dd>
             </div>
-          </Reveal>
+            <div className="mt-4 border-t border-white/15 pt-4">
+              <dt className="text-mauve-200">Open</dt>
+              <dd className="mt-1 text-white">
+                Mon–Thu 08:00–18:00, Fri 08:00–17:00
+              </dd>
+            </div>
+            <div className="mt-4 border-t border-white/15 pt-4">
+              <dt className="text-mauve-200">Call us</dt>
+              <dd className="mt-1">
+                <a
+                  href="tel:+41761234567"
+                  className="rounded-sm text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  +41 76 123 45 67
+                </a>
+              </dd>
+            </div>
+          </motion.dl>
         </div>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2 }}
-        className="absolute flex bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2"
-      >
-        <span className="font-ui text-[9px] uppercase tracking-[0.3em] text-mauve-500">
-          Scroll to explore
-        </span>
-        <motion.div
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity }}
-        >
-          <ArrowDownIcon size={14} className="text-mauve-500" />
-        </motion.div>
-      </motion.div>
     </section>
   );
 }

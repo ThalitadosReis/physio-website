@@ -6,11 +6,9 @@ import {
 } from "react-router-dom";
 import { useEffect } from "react";
 
-// components
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
-// pages
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Service from "./pages/Service";

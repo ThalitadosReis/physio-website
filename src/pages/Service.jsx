@@ -37,7 +37,7 @@ export default function Service() {
         <div className="mx-auto max-w-7xl px-6 lg:px-12">
           <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12 lg:gap-y-20">
             {servicesList.map((name) => {
-              const { photo, imageAlt, price, duration, benefits } =
+              const { photo, price, duration, benefits } =
                 servicesData[name];
               return (
                 <li
@@ -61,7 +61,7 @@ export default function Service() {
                           ["(min-width: 640px)", "45vw"],
                           [null, "100vw"],
                         ])}
-                        alt={imageAlt || `${name} treatment`}
+                        alt={photo.alt}
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
                         loading="lazy"
                         decoding="async"

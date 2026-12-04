@@ -1,7 +1,3 @@
-// Photos come from Pexels, which resizes and compresses on request. Each photo
-// carries a srcSet so the browser downloads only the width it needs, instead
-// of the 4000–5500px originals (1–3 MB each).
-
 export const logoImage = {
   src: "/logo-96.png",
   alt: "Physio+ logo",
@@ -12,8 +8,6 @@ const pexelsUrl = (id, width) =>
 
 const WIDTHS = [480, 800, 1200, 1600, 2000];
 
-// `ratio` is the original photo's width ÷ height. Landscape shots cropped into
-// tall frames need a wider file than the frame itself; see coverSizes.
 const photo = (id, ratio, alt) => ({
   src: pexelsUrl(id, 800),
   srcSet: WIDTHS.map((w) => `${pexelsUrl(id, w)} ${w}w`).join(", "),
@@ -21,12 +15,6 @@ const photo = (id, ratio, alt) => ({
   alt,
 });
 
-/**
- * `sizes` for an <img> with object-cover. `frame` is the box's height ÷ width;
- * `slots` are [media query, CSS width] pairs, last one without a query.
- * A landscape photo in a tall box is scaled up to fill the height, so it
- * needs proportionally more pixels than the box width.
- */
 export const coverSizes = (image, frame, slots) => {
   const factor = Math.max(1, image.ratio * frame);
   return slots

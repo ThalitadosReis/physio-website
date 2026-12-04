@@ -5,8 +5,7 @@ import { XIcon } from "@phosphor-icons/react";
 import { servicesData, bookingPath } from "../data/servicelist";
 import { coverSizes } from "../lib/images";
 import Button from "./ui/Button";
-
-const EASE = [0.22, 1, 0.36, 1];
+import { EASE } from "../lib/motion";
 
 export default function TreatmentDialog({ name, onClose }) {
   const dialogRef = useRef(null);
@@ -60,7 +59,7 @@ export default function TreatmentDialog({ name, onClose }) {
                 ["(min-width: 768px)", "32rem"],
                 [null, "100vw"],
               ])}
-              alt={data.imageAlt || `${name} treatment`}
+              alt={data.photo.alt}
               className="absolute inset-0 h-full w-full object-cover"
             />
           </div>

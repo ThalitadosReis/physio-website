@@ -4,8 +4,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ListIcon, XIcon } from "@phosphor-icons/react";
 import Logo from "./ui/Logo";
 import { heroImage, coverSizes } from "../lib/images";
-
-const EASE = [0.22, 1, 0.36, 1];
+import { EASE } from "../lib/motion";
+import { EMAIL, PHONE } from "../data/clinic";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -13,9 +13,6 @@ const NAV_LINKS = [
   { to: "/services", label: "Treatments" },
 ];
 const DRAWER_LINKS = [...NAV_LINKS, { to: "/contact", label: "Contact" }];
-
-const PHONE = { href: "tel:+41761234567", label: "+41 76 123 45 67" };
-const EMAIL = "physioplus@example.com";
 
 const THEMES = {
   photo: {
@@ -53,7 +50,6 @@ function Brand({ logoClassName, textClassName, loading }) {
   return (
     <>
       <Logo
-        size="small"
         className={`h-8 w-auto ${logoClassName}`}
         loading={loading}
       />

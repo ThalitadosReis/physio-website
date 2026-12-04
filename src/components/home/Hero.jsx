@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 import { motion, useReducedMotion } from "motion/react";
 import { heroImage, coverSizes } from "../../lib/images";
 import Button from "../ui/Button";
-
-const EASE = [0.22, 1, 0.36, 1];
+import { EASE } from "../../lib/motion";
+import { ADDRESS, PHONE, WEEKDAY_HOURS } from "../../data/clinic";
 
 export default function Hero() {
   const reduceMotion = useReducedMotion();
@@ -96,23 +96,23 @@ export default function Hero() {
             <div>
               <dt className="text-mauve-200">Clinic</dt>
               <dd className="mt-1 text-white">
-                Bahnhofstrasse 1, 8001 Zurich
+                {ADDRESS.short}
               </dd>
             </div>
             <div className="mt-4 border-t border-white/15 pt-4">
               <dt className="text-mauve-200">Open</dt>
               <dd className="mt-1 text-white">
-                Mon–Thu 08:00–18:00, Fri 08:00–17:00
+                {WEEKDAY_HOURS.map((h) => `${h.short} ${h.time}`).join(", ")}
               </dd>
             </div>
             <div className="mt-4 border-t border-white/15 pt-4">
               <dt className="text-mauve-200">Call us</dt>
               <dd className="mt-1">
                 <a
-                  href="tel:+41761234567"
+                  href={PHONE.href}
                   className="rounded-sm text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  +41 76 123 45 67
+                  {PHONE.label}
                 </a>
               </dd>
             </div>

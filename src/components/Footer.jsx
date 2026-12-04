@@ -5,13 +5,7 @@ import {
   PhoneIcon,
 } from "@phosphor-icons/react";
 import Logo from "./ui/Logo";
-
-const openingHours = [
-  { day: "Monday - Thursday", time: "08:00 - 18:00" },
-  { day: "Friday", time: "08:00 - 17:00" },
-  { day: "Saturday", time: "By appointment" },
-  { day: "Sunday", time: "Closed" },
-];
+import { ADDRESS, EMAIL, OPENING_HOURS, PHONE } from "../data/clinic";
 
 export default function Footer() {
   return (
@@ -29,7 +23,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto grid grid-cols-1 gap-12 px-6 py-16 md:grid-cols-3 lg:px-12">
         <div className="space-y-4">
           <div className="flex items-center gap-3 leading-none select-none">
-            <Logo size="small" className="h-10 w-auto" />
+            <Logo className="h-10 w-auto" />
             <span className="flex flex-col">
               <span className="font-display text-2xl font-light tracking-[0.15em] text-mauve-900 uppercase">
                 Physio+
@@ -47,11 +41,11 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-4 font-ui text-sm uppercase tracking-[0.2em] text-mauve-700">
+          <h2 className="mb-4 font-ui text-sm uppercase tracking-[0.2em] text-mauve-700">
             Opening Hours
-          </h4>
+          </h2>
           <ul className="space-y-3">
-            {openingHours.map((item) => (
+            {OPENING_HOURS.map((item) => (
               <li
                 key={item.day}
                 className="flex justify-between gap-4 text-sm font-ui font-light"
@@ -64,30 +58,30 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-4 font-ui text-sm uppercase tracking-[0.2em] text-mauve-700">
+          <h2 className="mb-4 font-ui text-sm uppercase tracking-[0.2em] text-mauve-700">
             Contact
-          </h4>
+          </h2>
           <ul className="space-y-4">
             <li className="flex items-center gap-3 text-sm font-ui font-light text-mauve-700">
               <MapPinIcon size={16} className="shrink-0 text-mauve-500" />
-              <span>Bahnhofstrasse 1, 8001 Zurich, Switzerland</span>
+              <span>{ADDRESS.full}</span>
             </li>
             <li className="flex items-center gap-3 text-sm font-ui font-light text-mauve-700">
               <PhoneIcon size={16} className="shrink-0 text-mauve-500" />
               <a
-                href="tel:+41761234567"
+                href={PHONE.href}
                 className="underline-offset-4 transition-colors hover:text-mauve-900 hover:underline"
               >
-                +41 76 123 45 67
+                {PHONE.label}
               </a>
             </li>
             <li className="flex items-center gap-3 text-sm font-ui font-light text-mauve-700">
               <EnvelopeIcon size={16} className="shrink-0 text-mauve-500" />
               <a
-                href="mailto:physioplus@example.com"
+                href={`mailto:${EMAIL}`}
                 className="underline-offset-4 transition-colors hover:text-mauve-900 hover:underline"
               >
-                physioplus@example.com
+                {EMAIL}
               </a>
             </li>
           </ul>

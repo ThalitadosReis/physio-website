@@ -124,3 +124,6 @@ export const servicesData = {
     price: "CHF 110–140"
   },
 };
+
+export const bookingPath = (service) =>
+  `/contact?service=${encodeURIComponent(service)}`;

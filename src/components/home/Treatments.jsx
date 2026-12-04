@@ -1,10 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  servicesList,
-  servicesData,
-  treatmentSlug,
-} from "../../data/servicelist";
+import { servicesList, servicesData } from "../../data/servicelist";
 import { coverSizes } from "../../lib/images";
+import TreatmentDialog from "../TreatmentDialog";
 
 const tileLayout = [
   "col-span-2 aspect-[4/3] lg:col-span-1 lg:row-span-2 lg:aspect-auto",
@@ -18,6 +16,8 @@ const tileLayout = [
 const tileWidth = ["25vw", "25vw", "50vw", "25vw", "25vw", "25vw"];
 
 export default function Treatments() {
+  const [selected, setSelected] = useState(null);
+
   return (
     <section
       id="treatments"
@@ -52,9 +52,11 @@ export default function Treatments() {
             const wide = tileLayout[index].startsWith("col-span-2");
             return (
               <li key={name} className={`relative ${tileLayout[index]}`}>
-                <Link
-                  to={`/services#${treatmentSlug(name)}`}
-                  className="group absolute inset-0 isolate flex flex-col justify-end overflow-hidden bg-mauve-800 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mauve-800 sm:p-5 lg:p-6"
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => setSelected(name)}
+                  className="group absolute inset-0 isolate flex w-full flex-col justify-end overflow-hidden bg-mauve-800 p-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mauve-800 sm:p-5 lg:p-6"
                 >
                   <img
                     src={photo.src}
@@ -89,12 +91,14 @@ export default function Treatments() {
                       {price}
                     </span>
                   </span>
-                </Link>
+                </button>
               </li>
             );
           })}
         </ul>
       </div>
+
+      <TreatmentDialog name={selected} onClose={() => setSelected(null)} />
     </section>
   );
 }

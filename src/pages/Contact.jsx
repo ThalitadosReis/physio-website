@@ -1,29 +1,12 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { CaretDownIcon } from "@phosphor-icons/react";
-import { practitionerPortraitImage } from "../lib/images";
-import Reveal from "../components/Reveal";
 import BookingForm from "../components/BookingForm";
-import PageHeader from "../components/ui/PageHeader";
-import SectionIntro from "../components/ui/SectionIntro";
+import Section from "../components/ui/Section";
+import { faqs } from "../data/faqs";
+import { serviceImages, coverSizes } from "../lib/images";
 
-const faqs = [
-  {
-    question: "Do you accept insurance?",
-    answer:
-      "Yes, we work with most major insurance providers and offer direct billing for your convenience. Please contact us to verify your coverage.",
-  },
-  {
-    question: "How long is a typical session?",
-    answer:
-      "Most treatment sessions are between 45-60 minutes, though initial consultations may take up to 90 minutes for a comprehensive assessment.",
-  },
-  {
-    question: "Do I need a referral?",
-    answer:
-      "While referrals are not always required, having one from your doctor can help us better understand your condition and may be needed for insurance coverage.",
-  },
-];
+const bookingImage = serviceImages.physiotherapy;
 
 export default function Contact() {
   const location = useLocation();
@@ -32,91 +15,127 @@ export default function Contact() {
     new URLSearchParams(location.search).get("service") || "";
 
   return (
-    <div className="pt-20">
-      <section className="bg-mauve-50 py-28 relative">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
-          <PageHeader
-            eyebrow="get in touch"
-            title="Book an Appointment"
-            description="Select your treatment, preferred date, and time. We'll confirm your booking and next steps with you."
+    <>
+      <div className="bg-mauve-50 pt-[4.5rem] lg:grid lg:grid-cols-2">
+        <header className="relative isolate flex min-h-[26rem] flex-col justify-end overflow-hidden bg-mauve-800 sm:min-h-[30rem] lg:sticky lg:top-[4.5rem] lg:h-[calc(100svh-4.5rem)]">
+          <img
+            src={bookingImage.src}
+            srcSet={bookingImage.srcSet}
+            sizes={coverSizes(bookingImage, 1.2, [
+              ["(min-width: 1024px)", "50vw"],
+              [null, "100vw"],
+            ])}
+            alt=""
+            className="absolute inset-0 -z-20 h-full w-full object-cover"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgb(57_43_64/0.92)_0%,rgb(57_43_64/0.5)_45%,rgb(57_43_64/0.1)_80%)]"
           />
 
-          <Reveal delay={0.1}>
-            <BookingForm
-              prefilledService={prefilledService}
-              submitLabel="Send Request"
-            />
-          </Reveal>
-        </div>
-      </section>
+          <div className="px-6 pt-24 pb-10 sm:px-10 lg:px-12 lg:pb-12 xl:px-16">
+            <h1 className="max-w-[10ch] font-display text-5xl font-light leading-[0.92] tracking-[-0.01em] text-white text-balance md:text-6xl xl:text-7xl">
+              Book an appointment
+            </h1>
+            <p className="mt-5 max-w-[38ch] font-ui text-base leading-relaxed text-mauve-100 md:text-lg">
+              Choose a treatment, a date and a time. We&apos;ll email you to
+              confirm.
+            </p>
 
-      <section className="bg-mauve-100 py-32">
-        <div className="mx-auto max-w-7xl px-6 lg:px-12">
-          <SectionIntro
-            eyebrow="Frequently Asked Questions"
-            title="Quick answers before you book"
-            description="A few practical details about appointments, insurance, and what to expect."
-          />
-
-          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-            <Reveal className="relative block" direction="right">
-              <div className="w-full h-[240px] sm:h-[360px] lg:h-[420px] rounded-tr-[20vw] overflow-hidden">
-                <img
-                  src={practitionerPortraitImage.src}
-                  alt={practitionerPortraitImage.alt}
-                  className="w-full h-full object-cover object-[25%_20%] md:object-[25%_35%] rounded-lg"
-                  loading="lazy"
-                  decoding="async"
-                  fetchpriority="low"
-                />
+            <dl className="mt-10 hidden gap-x-8 gap-y-5 border-t border-white/25 pt-6 font-ui text-sm sm:grid sm:grid-cols-3">
+              <div>
+                <dt className="text-mauve-200">Clinic</dt>
+                <dd className="mt-1 text-white">
+                  Bahnhofstrasse 1, 8001 Zurich
+                </dd>
               </div>
-            </Reveal>
-
-            <Reveal direction="left" delay={0.1}>
-              <div className="space-y-4">
-                {faqs.map((faq, index) => {
-                  const isOpen = openFaq === index;
-
-                  return (
-                    <div
-                      key={faq.question}
-                      className="overflow-hidden rounded-lg border border-mauve-200 bg-white"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaq(isOpen ? -1 : index)}
-                        className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors duration-300 hover:bg-mauve-50"
-                      >
-                        <span className="font-display text-xl md:text-2xl leading-tight text-mauve-800">
-                          {faq.question}
-                        </span>
-                        <CaretDownIcon
-                          size={18}
-                          className={`shrink-0 text-mauve-600 transition-transform duration-300 ${
-                            isOpen ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-
-                      <div
-                        className={`grid transition-all duration-300 ${
-                          isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-                        }`}
-                      >
-                        <div className="overflow-hidden">
-                          <p className="border-t border-mauve-200 px-6 py-5 font-ui text-base font-light text-mauve-800">
-                            {faq.answer}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+              <div>
+                <dt className="text-mauve-200">Open</dt>
+                <dd className="mt-1 text-white">
+                  Mon–Thu 08:00–18:00
+                  <br />
+                  Fri 08:00–17:00
+                </dd>
               </div>
-            </Reveal>
+              <div>
+                <dt className="text-mauve-200">Rather call?</dt>
+                <dd className="mt-1">
+                  <a
+                    href="tel:+41761234567"
+                    className="text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    +41 76 123 45 67
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </div>
+        </header>
+
+        <section
+          aria-label="Booking form"
+          className="px-6 py-14 sm:px-10 lg:px-12 lg:py-20 xl:px-20"
+        >
+          <div className="mx-auto max-w-2xl lg:mx-0">
+            <BookingForm prefilledService={prefilledService} />
+          </div>
+        </section>
+      </div>
+
+      <Section
+        id="questions"
+        tone="tint"
+        title="Common questions"
+        intro="Practical details about insurance, sessions and referrals."
+      >
+        <div className="border-b border-mauve-300">
+          {faqs.map((faq, index) => {
+            const isOpen = openFaq === index;
+            const panelId = `faq-panel-${index}`;
+
+            return (
+              <div key={faq.question} className="border-t border-mauve-300">
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenFaq(isOpen ? -1 : index)}
+                    className="flex w-full items-center justify-between gap-6 py-6 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mauve-800"
+                  >
+                    <span className="font-display text-2xl leading-tight text-mauve-900 md:text-3xl">
+                      {faq.question}
+                    </span>
+                    <CaretDownIcon
+                      size={20}
+                      aria-hidden="true"
+                      className={`shrink-0 text-mauve-700 transition-transform duration-300 motion-reduce:transition-none ${
+                        isOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                </h3>
+
+                <div
+                  id={panelId}
+                  className={`grid transition-[grid-template-rows] duration-300 motion-reduce:transition-none ${
+                    isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <p className="max-w-[62ch] pb-6 font-ui text-base leading-relaxed text-mauve-700">
+                      {faq.answer}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
-      </section>
-    </div>
+      </Section>
+    </>
   );
 }

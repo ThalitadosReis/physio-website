@@ -1,332 +1,255 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { motion, useReducedMotion } from "motion/react";
+import { XIcon } from "@phosphor-icons/react";
 import {
   servicesList,
   servicesData,
-  generalServices,
+  treatmentSlug,
+  NOT_SURE_SERVICE,
 } from "../data/servicelist";
-import Reveal from "../components/Reveal";
-import Button from "../components/ui/Button";
+import { coverSizes } from "../lib/images";
 import PageHeader from "../components/ui/PageHeader";
-import { servicesOverviewImage } from "../lib/images";
-import {
-  ArrowRightIcon,
-  CaretDownIcon,
-  CaretRightIcon,
-  CheckIcon,
-  ClockCountdownIcon,
-  CoinsIcon,
-} from "@phosphor-icons/react";
+import Button from "../components/ui/Button";
 
-function ServiceBenefits({ benefits }) {
+const EASE = [0.22, 1, 0.36, 1];
+
+const bookingPath = (service) =>
+  `/contact?service=${encodeURIComponent(service)}`;
+
+function TreatmentDialog({ name, onClose }) {
+  const dialogRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (name && !dialog.open) dialog.showModal();
+    if (!name && dialog.open) dialog.close();
+    document.body.style.overflow = name ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [name]);
+
+  const data = name ? servicesData[name] : null;
+
   return (
-    <ul className="grid gap-2 md:grid-cols-2 lg:grid-cols-1">
-      {benefits.map((benefit, idx) => (
-        <li
-          key={idx}
-          className="flex items-start gap-2 font-ui text-[15px] font-light text-mauve-800 md:text-base"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="treatment-dialog-heading"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) dialogRef.current.close();
+      }}
+      className="m-auto max-h-[100dvh] w-full max-w-none bg-transparent p-0 backdrop:bg-mauve-900/60 md:max-h-[90dvh] md:w-[min(64rem,calc(100%-3rem))]"
+    >
+      {data ? (
+        <motion.div
+          key={name}
+          initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: EASE }}
+          className="relative grid min-h-[100dvh] content-start bg-mauve-50 md:min-h-0 md:grid-cols-2"
         >
-          <CheckIcon size={14} className="mt-1 shrink-0" />
-          {benefit}
-        </li>
-      ))}
-    </ul>
-  );
-}
+          <button
+            type="button"
+            onClick={() => dialogRef.current.close()}
+            aria-label="Close"
+            className="absolute top-4 right-4 z-10 flex size-11 items-center justify-center rounded-full bg-mauve-50 text-mauve-800 transition-colors hover:bg-mauve-100 hover:text-mauve-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mauve-800"
+          >
+            <XIcon size={20} aria-hidden="true" />
+          </button>
 
-function ServiceMeta({ duration, price }) {
-  return (
-    <div className="grid grid-cols-2 gap-4 pt-2">
-      <div className="flex items-center gap-2 font-light text-mauve-700">
-        <ClockCountdownIcon size={16} className="text-mauve-500" />
-        {duration}
-      </div>
-      <div className="flex items-center gap-2 font-light text-mauve-700">
-        <CoinsIcon size={16} className="text-mauve-500" />
-        {price}
-      </div>
-    </div>
-  );
-}
+          <div className="relative aspect-[4/3] overflow-hidden bg-mauve-200 md:aspect-auto md:min-h-[36rem]">
+            <img
+              src={data.photo.src}
+              srcSet={data.photo.srcSet}
+              sizes={coverSizes(data.photo, 1.4, [
+                ["(min-width: 768px)", "32rem"],
+                [null, "100vw"],
+              ])}
+              alt={data.imageAlt || `${name} treatment`}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          </div>
 
-function ServiceBookingButton({ serviceName, to }) {
-  return (
-    <Button as={Link} to={to} variant="primary" showIcon>
-      Book {serviceName}
-    </Button>
+          <div className="self-center p-6 pb-10 md:p-12">
+            <h2
+              id="treatment-dialog-heading"
+              className="font-display text-5xl leading-none text-mauve-900"
+            >
+              {name}
+            </h2>
+
+            <dl className="mt-6 grid grid-cols-2 gap-6 border-b border-mauve-300 pb-6">
+              <div>
+                <dt className="font-ui text-sm text-mauve-700">Session</dt>
+                <dd className="mt-1 font-display text-3xl leading-none text-mauve-900">
+                  {data.duration}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-ui text-sm text-mauve-700">Price</dt>
+                <dd className="mt-1 font-display text-3xl leading-none text-mauve-900">
+                  {data.price}
+                </dd>
+              </div>
+            </dl>
+
+            <p className="mt-6 font-ui text-base leading-relaxed text-mauve-800">
+              {data.description}
+            </p>
+
+            <h3 className="mt-7 font-ui text-base font-medium text-mauve-900">
+              Can help with
+            </h3>
+            <ul className="mt-3 space-y-2 font-ui text-base text-mauve-700">
+              {data.benefits.map((benefit) => (
+                <li key={benefit} className="flex gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-[0.7em] h-px w-3 shrink-0 bg-mauve-500"
+                  />
+                  {benefit}
+                </li>
+              ))}
+            </ul>
+
+            <Button
+              as={Link}
+              to={bookingPath(name)}
+              variant="primary"
+              className="mt-9 max-sm:w-full"
+            >
+              Book {name.toLowerCase()}
+            </Button>
+          </div>
+        </motion.div>
+      ) : null}
+    </dialog>
   );
 }
 
 export default function Service() {
-  const [selectedService, setSelectedService] = useState("Chiropractic");
-  const [openAccordionService, setOpenAccordionService] = useState(null);
+  const location = useLocation();
+  const fromHash = servicesList.find(
+    (name) => treatmentSlug(name) === location.hash.slice(1),
+  );
+  const [selected, setSelected] = useState(fromHash ?? null);
 
-  const handleServiceClick = (serviceName) => {
-    setSelectedService(serviceName);
-  };
-
-  const handleAccordionClick = (serviceName) => {
-    setOpenAccordionService(
-      openAccordionService === serviceName ? null : serviceName,
-    );
-  };
-
-  const getBookingPath = (service = "") =>
-    service ? `/contact?service=${encodeURIComponent(service)}` : "/contact";
-  const selectedServiceData = servicesData[selectedService];
+  useEffect(() => {
+    if (fromHash) setSelected(fromHash);
+  }, [fromHash]);
 
   return (
-    <div className="pt-20">
-      <section className="bg-mauve-50 py-28">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12">
-          <PageHeader
-            eyebrow="what we offer"
-            title="Treatment Options"
-            description="Choose from our range of specialised treatments, each designed to reduce pain, restore movement, and support long-term wellbeing."
-            className="mb-12"
-          />
+    <>
+      <PageHeader
+        title="Treatments"
+        intro="Six ways we help you move and feel better. Choose a treatment to see what it involves, how long it takes and what it costs."
+      />
 
-          <div className="grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-8">
-            <div className="hidden lg:block">
-              <Reveal
-                className="rounded-lg border border-mauve-200/80 bg-mauve-100/80 p-6 shadow-[0_10px_40px_rgb(79_61_88/7%)]"
-                direction="left"
-              >
-                <p className="mb-3 font-ui text-[11px] uppercase tracking-[0.24em] text-mauve-600">
-                  Explore Services
-                </p>
-                <h3 className="mb-6 font-display text-[2rem] leading-[0.95] text-mauve-900">
-                  Find the right treatment path
-                </h3>
-
-                <div className="space-y-3">
-                  {servicesList.map((serviceName, index) => (
-                    <button
-                      key={serviceName}
-                      onClick={() => handleServiceClick(serviceName)}
-                      className={`flex w-full items-center justify-between rounded-lg border px-4 py-4 text-left transition-all duration-300 ${
-                        selectedService === serviceName
-                          ? "border-mauve-400 bg-white text-mauve-900 shadow-[0_8px_24px_rgb(79_61_88/10%)]"
-                          : "border-transparent bg-mauve-50/70 text-mauve-700 hover:border-mauve-200 hover:bg-white"
-                      }`}
-                    >
-                      <div className="flex items-center gap-4">
-                        <span className="font-ui text-[11px] uppercase tracking-[0.2em] text-mauve-500">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                        <span className="font-display text-[1.15rem] leading-tight">
-                          {serviceName}
-                        </span>
-                      </div>
-                      <ArrowRightIcon size={16} className="text-mauve-500" />
-                    </button>
-                  ))}
-                </div>
-              </Reveal>
-            </div>
-
-            <div className="lg:hidden space-y-2">
-              {servicesList.map((serviceName) => (
-                <div key={serviceName}>
+      <section
+        aria-label="All treatments"
+        className="bg-mauve-50 pb-24 lg:pb-40"
+      >
+        <div className="mx-auto max-w-7xl px-6 lg:px-12">
+          <ul className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12 lg:gap-y-20">
+            {servicesList.map((name) => {
+              const { photo, imageAlt, price, duration, benefits } =
+                servicesData[name];
+              return (
+                <li
+                  key={name}
+                  id={treatmentSlug(name)}
+                  className="scroll-mt-28 lg:[&:nth-child(3n+2)]:translate-y-24"
+                >
                   <button
-                    onClick={() => handleAccordionClick(serviceName)}
-                    className={`flex w-full items-center justify-between rounded-lg border p-4 transition-all md:p-6 ${
-                      openAccordionService === serviceName
-                        ? "border-mauve-400 bg-mauve-100 text-mauve-900"
-                        : "border-mauve-200 bg-white text-mauve-900 hover:bg-mauve-50"
-                    }`}
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => setSelected(name)}
+                    className="group block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-mauve-800"
                   >
-                    <span className="font-display text-[1.65rem] leading-tight md:text-[1.9rem]">
-                      {serviceName}
-                    </span>
-                    <div className="text-mauve-600 transition-transform duration-300">
-                      {openAccordionService === serviceName ? (
-                        <CaretDownIcon size={24} />
-                      ) : (
-                        <CaretRightIcon size={24} />
-                      )}
-                    </div>
-                  </button>
-
-                  {/* accordion content */}
-                  <div
-                    className={`overflow-hidden transition-all duration-300 ${
-                      openAccordionService === serviceName
-                        ? "max-h-fit opacity-100 mt-2"
-                        : "max-h-0 opacity-0"
-                    }`}
-                  >
-                    <div className="space-y-6 rounded-lg border border-mauve-200 bg-white p-5 shadow-[0_10px_30px_rgb(79_61_88/6%)]">
-                      <div className="overflow-hidden rounded-lg">
-                        <img
-                          src={servicesData[serviceName].image}
-                          alt={
-                            servicesData[serviceName].imageAlt ||
-                            `${serviceName} treatment`
-                          }
-                          className="h-[28vh] w-full object-cover object-[25%_45%] sm:h-[32vh]"
-                          loading="lazy"
-                          decoding="async"
-                          fetchpriority="low"
-                        />
-                      </div>
-                      <div className="space-y-4">
-                        <div className="space-y-3">
-                          <p className="text-[15px] md:text-base font-light leading-relaxed text-mauve-700">
-                            {servicesData[serviceName].description}
-                          </p>
-                          <h4 className="font-display text-2xl text-mauve-900">
-                            Key Benefits:
-                          </h4>
-                          <ServiceBenefits
-                            benefits={servicesData[serviceName].benefits}
-                          />
-                        </div>
-
-                        <ServiceMeta
-                          duration={servicesData[serviceName].duration}
-                          price={servicesData[serviceName].price}
-                        />
-
-                        <div className="border-t border-mauve-200 pt-4">
-                          <ServiceBookingButton
-                            serviceName={serviceName}
-                            to={getBookingPath(serviceName)}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <Reveal
-              className="relative hidden lg:block"
-              direction="right"
-              delay={0.1}
-            >
-              <div className="overflow-hidden rounded-lg border border-mauve-200 bg-white shadow-[0_14px_40px_rgb(79_61_88/8%)]">
-                <div className="grid min-h-[640px] grid-cols-[1.5fr_2fr]">
-                  <div className="relative h-full overflow-hidden bg-mauve-100">
-                    <img
-                      src={selectedServiceData.image}
-                      alt={
-                        selectedServiceData.imageAlt ||
-                        `${selectedService} treatment`
-                      }
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                      decoding="async"
-                      fetchpriority="low"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-mauve-900/60 to-transparent px-8 pb-8 pt-16">
-                      <p className="font-ui text-[11px] uppercase tracking-[0.22em] text-mauve-100/80">
-                        Tailored Treatment
-                      </p>
-                      <h2 className="mt-3 font-display text-[2.7rem] leading-[0.95] text-white">
-                        {selectedService}
-                      </h2>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col justify-between bg-white p-8">
-                    <div className="space-y-6">
-                      <div className="flex flex-wrap gap-3">
-                        <div className="inline-flex items-center gap-2 rounded-lg bg-mauve-100 px-4 py-2 text-sm text-mauve-700">
-                          <ClockCountdownIcon size={16} />
-                          {selectedServiceData.duration}
-                        </div>
-                        <div className="inline-flex items-center gap-2 rounded-lg bg-mauve-100 px-4 py-2 text-sm text-mauve-700">
-                          <CoinsIcon size={16} />
-                          {selectedServiceData.price}
-                        </div>
-                      </div>
-
-                      <p className="max-w-xl text-base font-light leading-relaxed text-mauve-700">
-                        {selectedServiceData.description}
-                      </p>
-
-                      <div className="space-y-4">
-                        <h3 className="font-display text-2xl text-mauve-900">
-                          Key Benefits
-                        </h3>
-                        <ServiceBenefits
-                          benefits={selectedServiceData.benefits}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="border-t border-mauve-200 pt-6">
-                      <ServiceBookingButton
-                        serviceName={selectedService}
-                        to={getBookingPath(selectedService)}
+                    <div className="aspect-[3/4] overflow-hidden bg-mauve-200">
+                      <img
+                        src={photo.src}
+                        srcSet={photo.srcSet}
+                        sizes={coverSizes(photo, 4 / 3, [
+                          ["(min-width: 1280px)", "24rem"],
+                          ["(min-width: 1024px)", "30vw"],
+                          ["(min-width: 640px)", "45vw"],
+                          [null, "100vw"],
+                        ])}
+                        alt={imageAlt || `${name} treatment`}
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03] motion-reduce:transition-none"
+                        loading="lazy"
+                        decoding="async"
                       />
                     </div>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </div>
+
+                    <div className="mt-6 flex items-baseline justify-between gap-4">
+                      <h2 className="font-display text-3xl leading-none text-mauve-900 underline decoration-transparent decoration-1 underline-offset-[6px] transition-colors duration-300 group-hover:decoration-mauve-800 md:text-4xl lg:text-[2rem] xl:text-[2.25rem]">
+                        {name}
+                      </h2>
+                      <span className="shrink-0 font-ui text-sm font-medium text-mauve-900">
+                        {price}
+                      </span>
+                    </div>
+                    <p className="mt-3 font-ui text-base text-mauve-700">
+                      {benefits[0]}
+                    </p>
+                    <p className="mt-1 font-ui text-sm text-mauve-700">
+                      {duration}
+                    </p>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      <section className="bg-mauve-100 py-32">
-        <div className="max-w-7xl mx-auto px-6 lg:px-12 font-ui">
-          <div className="grid items-center gap-8 lg:grid-cols-2 lg:items-stretch lg:gap-14">
-            <Reveal className="relative block" direction="right">
-              <div className="w-full h-[240px] sm:h-[360px] lg:h-full rounded-t-full overflow-hidden">
-                <img
-                  src={servicesOverviewImage.src}
-                  alt={servicesOverviewImage.alt}
-                  className="w-full h-full object-cover object-[25%_20%] rounded-lg"
-                  loading="lazy"
-                  decoding="async"
-                  fetchpriority="low"
-                />
-              </div>
-            </Reveal>
-
-            <Reveal
-              className="order-last space-y-6 text-center lg:order-first lg:text-left"
-              direction="left"
-              delay={0.1}
+      <section
+        aria-labelledby="not-sure-heading"
+        className="bg-mauve-100 py-24 lg:py-32"
+      >
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-12 lg:items-end lg:gap-16 lg:px-12">
+          <h2
+            id="not-sure-heading"
+            className="font-display text-4xl leading-none text-mauve-900 text-balance md:text-5xl lg:col-span-6 lg:text-6xl"
+          >
+            Not sure which treatment you need?
+          </h2>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <p className="max-w-[52ch] font-ui text-base leading-relaxed text-mauve-700 md:text-lg">
+              Book an assessment. Jane looks at how you move and what's causing
+              the problem, then recommends the treatment that fits.
+            </p>
+            <Button
+              as={Link}
+              to={bookingPath(NOT_SURE_SERVICE)}
+              variant="primary"
+              className="mt-8 max-sm:w-full"
             >
-              <h1 className="text-center font-display text-[2.25rem] leading-[1.02] text-mauve-900 md:text-[2.9rem] lg:text-start lg:text-[3.4rem]">
-                Why Choose
-                <br className="hidden lg:block" />
-                Our Services?
-              </h1>
-              <h2 className="text-center text-base leading-relaxed text-mauve-700 md:text-lg lg:text-left lg:text-xl">
-                We provide comprehensive care with a focus on your individual
-                needs and long-term wellness.
-              </h2>
-
-              <ul className="grid space-y-2 md:grid-cols-2 lg:grid-cols-1">
-                {generalServices.map((service, index) => (
-                  <li
-                    key={index}
-                    className="flex items-center gap-2 font-ui text-base font-light text-mauve-800"
-                  >
-                    <CheckIcon size={14} />
-                    {service}
-                  </li>
-                ))}
-              </ul>
-
-              <Button
-                as={Link}
-                to={getBookingPath()}
-                variant="outline"
-                className="hidden lg:flex"
-                showIcon
-              >
-                <span>Schedule Appointment</span>
-              </Button>
-            </Reveal>
+              Book an assessment
+            </Button>
           </div>
         </div>
       </section>
-    </div>
+
+      <TreatmentDialog
+        name={selected}
+        onClose={() => {
+          setSelected(null);
+          if (window.location.hash) {
+            window.history.replaceState(
+              window.history.state,
+              "",
+              window.location.pathname,
+            );
+          }
+        }}
+      />
+    </>
   );
 }

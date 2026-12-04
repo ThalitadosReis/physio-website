@@ -12,11 +12,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Booking form endpoint
 app.post("/api/booking", async (req, res) => {
   try {
     const result = await sendBookingEmail(req.body);
@@ -33,7 +31,6 @@ app.post("/api/booking", async (req, res) => {
   }
 });
 
-// Start server
 app.listen(PORT, async () => {
   console.log(`Server running on port ${PORT}`);
 

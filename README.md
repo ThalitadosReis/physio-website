@@ -5,6 +5,8 @@ A modern physiotherapy clinic website built with React, Vite, and Tailwind CSS. 
 ## Live Preview
 https://physioplus-web.netlify.app/
 
+![Physio+ homepage](docs/screenshot.jpg)
+
 ## Tech Stack
 - **Vite** · React · JavaScript
 - **React Router** · Tailwind CSS
@@ -17,8 +19,24 @@ https://physioplus-web.netlify.app/
 |-------|-------------|
 | `/` | Homepage |
 | `/about` | Practitioner profile, clinic values, and mission |
-| `/services` | Treatment overview with service selection and booking entry points |
+| `/services` | All treatments, each opening a detail dialog with booking link |
 | `/contact` | Appointment booking form, service-prefill support, and FAQ section |
+
+## Project Structure
+```
+src/
+  components/
+    booking/      booking form and calendar
+    home/         homepage-only sections
+    ui/           Button, Logo, Section, PageHeader
+    *.jsx         shared pieces: Navbar, Footer, TreatmentDialog, Practitioner, BookingBand
+  data/           clinic details, treatments and FAQs
+  lib/            booking API client, date helpers, images, motion
+  pages/          one file per route
+lib/emailApi.js   booking validation and email, shared by server.js and the Netlify function
+```
+
+Clinic contact details and opening hours live in `src/data/clinic.js`; treatments, prices and photos in `src/data/servicelist.js`.
 
 ## Booking
 The site handles appointment requests through `/api/booking`.

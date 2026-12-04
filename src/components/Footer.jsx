@@ -34,7 +34,7 @@ export default function Footer() {
               <span className="font-display text-2xl font-light tracking-[0.15em] text-mauve-900 uppercase">
                 Physio+
               </span>
-              <span className="font-ui text-[10px] font-light tracking-[0.35em] text-mauve-500 uppercase">
+              <span className="font-ui text-[10px] font-light tracking-[0.35em] text-mauve-700 uppercase">
                 Physiotherapy & Osteopathy
               </span>
             </span>
@@ -47,7 +47,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <h4 className="mb-4 font-ui text-sm uppercase tracking-[0.2em] text-mauve-500">
+          <h4 className="mb-4 font-ui text-sm uppercase tracking-[0.2em] text-mauve-700">
             Opening Hours
           </h4>
           <ul className="space-y-3">
@@ -57,16 +57,14 @@ export default function Footer() {
                 className="flex justify-between gap-4 text-sm font-ui font-light"
               >
                 <span className="text-mauve-800">{item.day}</span>
-                <span className="text-right text-mauve-800/60">
-                  {item.time}
-                </span>
+                <span className="text-right text-mauve-700">{item.time}</span>
               </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h4 className="mb-4 font-ui text-sm uppercase tracking-[0.2em] text-mauve-500">
+          <h4 className="mb-4 font-ui text-sm uppercase tracking-[0.2em] text-mauve-700">
             Contact
           </h4>
           <ul className="space-y-4">
@@ -78,7 +76,7 @@ export default function Footer() {
               <PhoneIcon size={16} className="shrink-0 text-mauve-500" />
               <a
                 href="tel:+41761234567"
-                className="transition-colors hover:text-mauve-500"
+                className="underline-offset-4 transition-colors hover:text-mauve-900 hover:underline"
               >
                 +41 76 123 45 67
               </a>
@@ -87,7 +85,7 @@ export default function Footer() {
               <EnvelopeIcon size={16} className="shrink-0 text-mauve-500" />
               <a
                 href="mailto:physioplus@example.com"
-                className="transition-colors hover:text-mauve-500"
+                className="underline-offset-4 transition-colors hover:text-mauve-900 hover:underline"
               >
                 physioplus@example.com
               </a>
@@ -98,21 +96,18 @@ export default function Footer() {
 
       <div className="border-t border-mauve-200 px-6 py-6 lg:px-12">
         <div className="max-w-7xl mx-auto grid grid-cols-1 gap-2 items-center md:grid-cols-2">
-          <p className="text-[13px] font-ui text-mauve-500">
+          <p className="text-[13px] font-ui text-mauve-700">
             © {new Date().getFullYear()} Physio+. All rights reserved.
           </p>
-          <p className="text-[13px] font-ui text-mauve-500 md:text-right">
+          <p className="text-[13px] font-ui text-mauve-700 md:text-right">
             <a
               href="https://thalitadosreis.ch/"
               target="_blank"
               rel="noreferrer"
-              className="transition-colors hover:text-mauve-700"
+              className="underline-offset-4 transition-colors hover:text-mauve-900 hover:underline"
             >
               Made by Thalita dos Reis
-              <ArrowUpRightIcon
-                size={12}
-                className="inline-block ml-1 text-mauve-500"
-              />
+              <ArrowUpRightIcon size={12} className="inline-block ml-1" />
             </a>
           </p>
         </div>

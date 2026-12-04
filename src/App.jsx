@@ -19,10 +19,13 @@ import Contact from "./pages/Contact";
 function AppContent() {
   const location = useLocation();
 
-  // scroll to top when route changes
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+    const target = location.hash
+      ? document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      : null;
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
 
   return (
     <div className="flex flex-col min-h-screen bg-mauve-50">

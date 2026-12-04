@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { CaretDownIcon } from "@phosphor-icons/react";
-import BookingForm from "../components/BookingForm";
+import BookingForm from "../components/booking/BookingForm";
 import Section from "../components/ui/Section";
 import { faqs } from "../data/faqs";
 import { serviceImages, coverSizes } from "../lib/images";
+import { ADDRESS, PHONE, WEEKDAY_HOURS } from "../data/clinic";
 
 const bookingImage = serviceImages.physiotherapy;
 
@@ -48,26 +49,26 @@ export default function Contact() {
             <dl className="mt-10 hidden gap-x-8 gap-y-5 border-t border-white/25 pt-6 font-ui text-sm sm:grid sm:grid-cols-3">
               <div>
                 <dt className="text-mauve-200">Clinic</dt>
-                <dd className="mt-1 text-white">
-                  Bahnhofstrasse 1, 8001 Zurich
-                </dd>
+                <dd className="mt-1 text-white">{ADDRESS.short}</dd>
               </div>
               <div>
                 <dt className="text-mauve-200">Open</dt>
                 <dd className="mt-1 text-white">
-                  Mon–Thu 08:00–18:00
-                  <br />
-                  Fri 08:00–17:00
+                  {WEEKDAY_HOURS.map((h) => (
+                    <span key={h.short} className="block">
+                      {h.short} {h.time}
+                    </span>
+                  ))}
                 </dd>
               </div>
               <div>
                 <dt className="text-mauve-200">Rather call?</dt>
                 <dd className="mt-1">
                   <a
-                    href="tel:+41761234567"
+                    href={PHONE.href}
                     className="text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                   >
-                    +41 76 123 45 67
+                    {PHONE.label}
                   </a>
                 </dd>
               </div>

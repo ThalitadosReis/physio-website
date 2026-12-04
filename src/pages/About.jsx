@@ -1,7 +1,7 @@
 import PageHeader from "../components/ui/PageHeader";
 import Section from "../components/ui/Section";
-import Practitioner from "../components/home/Practitioner";
-import BookingBand from "../components/home/BookingBand";
+import Practitioner from "../components/Practitioner";
+import BookingBand from "../components/BookingBand";
 
 const principles = [
   {

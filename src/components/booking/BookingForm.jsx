@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
 import {
-  CaretLeftIcon,
-  CaretRightIcon,
   CheckCircleIcon,
   CircleNotchIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { sendBookingEmail } from "../utils/emailService";
+import { sendBookingRequest } from "../../lib/bookingApi";
+import { fromIsoDate, longDate } from "../../lib/dates";
 import {
   servicesList,
   servicesData,
   NOT_SURE_SERVICE,
-} from "../data/servicelist";
-import Button from "./ui/Button";
+} from "../../data/servicelist";
+import Button from "../ui/Button";
+import Calendar from "./Calendar";
 
 const initialFormState = {
   name: "",
@@ -30,28 +30,14 @@ const inputClass =
 const optionFocus =
   "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-mauve-800";
 
-const monthNames = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 const timeSlots = Array.from({ length: 20 }, (_, i) => {
   const hour = 8 + Math.floor(i / 2);
   return `${String(hour).padStart(2, "0")}:${i % 2 ? "30" : "00"}`;
 });
-const slotsForDay = (weekday) =>
-  weekday === 5 ? timeSlots.filter((slot) => slot < "17:00") : timeSlots;
+const slotsFor = (iso) =>
+  iso && fromIsoDate(iso).getDay() === 5
+    ? timeSlots.filter((slot) => slot < "17:00")
+    : timeSlots;
 
 const treatmentOptions = [
   ...servicesList.map((name) => ({
@@ -61,36 +47,10 @@ const treatmentOptions = [
   })),
   {
     value: NOT_SURE_SERVICE,
-    label: "Not sure yet",
+    label: NOT_SURE_SERVICE,
     detail: ["We assess you first"],
   },
 ];
-
-function getCalendarDays(year, month) {
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const offset = (firstDay + 6) % 7;
-  const days = [];
-  for (let i = 0; i < offset; i += 1) days.push(null);
-  for (let day = 1; day <= daysInMonth; day += 1) days.push(day);
-  return days;
-}
-
-function toIsoDate(year, month, day) {
-  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
-
-function fromIsoDate(iso) {
-  const [year, month, day] = iso.split("-").map(Number);
-  return new Date(year, month - 1, day);
-}
-
-const longDate = (iso) =>
-  fromIsoDate(iso).toLocaleDateString("en-GB", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
 
 function summarise({ service, date, time }) {
   const parts = [];
@@ -140,18 +100,6 @@ export default function BookingForm({ prefilledService = "" }) {
   const [submitMessage, setSubmitMessage] = useState("");
   const [booked, setBooked] = useState(null);
 
-  const today = new Date();
-  const startOfToday = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-  );
-  const [calYear, setCalYear] = useState(today.getFullYear());
-  const [calMonth, setCalMonth] = useState(today.getMonth());
-  const days = getCalendarDays(calYear, calMonth);
-  const atCurrentMonth =
-    calYear === today.getFullYear() && calMonth === today.getMonth();
-
   useEffect(() => {
     if (!prefilledService) return;
     setFormData((current) => ({ ...current, service: prefilledService }));
@@ -164,31 +112,14 @@ export default function BookingForm({ prefilledService = "" }) {
 
   const handleInputChange = (e) => update(e.target.name, e.target.value);
 
-  const handleDateSelect = (day) => {
-    const iso = toIsoDate(calYear, calMonth, day);
-    const weekday = new Date(calYear, calMonth, day).getDay();
+  const handleDateSelect = (iso) => {
     setFormData((current) => ({
       ...current,
       date: iso,
-      time: slotsForDay(weekday).includes(current.time) ? current.time : "",
+      time: slotsFor(iso).includes(current.time) ? current.time : "",
     }));
     if (submitMessage) setSubmitMessage("");
   };
-
-  const shiftMonth = (delta) => {
-    const next = new Date(calYear, calMonth + delta, 1);
-    setCalYear(next.getFullYear());
-    setCalMonth(next.getMonth());
-  };
-
-  const isUnavailable = (day) => {
-    const date = new Date(calYear, calMonth, day);
-    return date < startOfToday || date.getDay() === 0;
-  };
-
-  const availableSlots = formData.date
-    ? slotsForDay(fromIsoDate(formData.date).getDay())
-    : timeSlots;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -201,19 +132,13 @@ export default function BookingForm({ prefilledService = "" }) {
     setIsSubmitting(true);
     setSubmitMessage("");
 
-    try {
-      const result = await sendBookingEmail(formData);
-      if (result.success) {
-        setBooked({ summary: summarise(formData), email: formData.email });
-        setFormData({ ...initialFormState, service: prefilledService || "" });
-      } else {
-        setSubmitMessage(result.message);
-      }
-    } catch (error) {
-      console.error("Form submission error:", error);
-      setSubmitMessage("The request didn't go through. Try again, or call us.");
-    } finally {
-      setIsSubmitting(false);
+    const result = await sendBookingRequest(formData);
+    setIsSubmitting(false);
+    if (result.success) {
+      setBooked({ summary: summarise(formData), email: formData.email });
+      setFormData({ ...initialFormState, service: prefilledService });
+    } else {
+      setSubmitMessage(result.message);
     }
   };
 
@@ -298,85 +223,14 @@ export default function BookingForm({ prefilledService = "" }) {
 
       <Step number={2} title="Pick a date and time">
         <div className="grid gap-10 xl:grid-cols-[1fr_15rem]">
-          <div>
-            <div className="mb-4 flex items-center justify-between">
-              <p
-                aria-live="polite"
-                className="font-display text-2xl text-mauve-900"
-              >
-                {monthNames[calMonth]} {calYear}
-              </p>
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  aria-label="Previous month"
-                  onClick={() => shiftMonth(-1)}
-                  disabled={atCurrentMonth}
-                  className="flex size-10 items-center justify-center rounded-full border border-mauve-300 text-mauve-800 transition-colors hover:border-mauve-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mauve-800 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-mauve-300"
-                >
-                  <CaretLeftIcon size={16} aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next month"
-                  onClick={() => shiftMonth(1)}
-                  className="flex size-10 items-center justify-center rounded-full border border-mauve-300 text-mauve-800 transition-colors hover:border-mauve-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mauve-800"
-                >
-                  <CaretRightIcon size={16} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-7 text-center font-ui text-xs text-mauve-700">
-              {dayNames.map((name) => (
-                <span key={name} className="py-2">
-                  {name}
-                </span>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-y-1">
-              {days.map((day, index) => {
-                if (!day) return <span key={`empty-${index}`} />;
-                const iso = toIsoDate(calYear, calMonth, day);
-                const selected = formData.date === iso;
-                const unavailable = isUnavailable(day);
-                const isToday =
-                  new Date(calYear, calMonth, day).getTime() ===
-                  startOfToday.getTime();
-                return (
-                  <button
-                    key={iso}
-                    type="button"
-                    disabled={unavailable}
-                    aria-pressed={selected}
-                    aria-label={longDate(iso)}
-                    onClick={() => handleDateSelect(day)}
-                    className={`mx-auto flex size-10 items-center justify-center rounded-full font-ui text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mauve-800 ${
-                      selected
-                        ? "bg-mauve-800 text-white"
-                        : unavailable
-                          ? "cursor-not-allowed text-mauve-300 line-through decoration-mauve-300"
-                          : `text-mauve-900 hover:bg-mauve-200 ${
-                              isToday ? "ring-1 ring-mauve-500" : ""
-                            }`
-                    }`}
-                  >
-                    {day}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-4 font-ui text-sm text-mauve-700">
-              Closed on Sundays. Saturdays by appointment.
-            </p>
-          </div>
+          <Calendar value={formData.date} onSelect={handleDateSelect} />
 
           <fieldset disabled={!formData.date} className="group min-w-0">
             <legend className="mb-4 font-ui text-sm font-medium text-mauve-900">
               {formData.date ? longDate(formData.date) : "Choose a date first"}
             </legend>
             <div className="grid grid-cols-4 gap-2 sm:grid-cols-5 xl:grid-cols-3">
-              {availableSlots.map((slot) => {
+              {slotsFor(formData.date).map((slot) => {
                 const checked = formData.time === slot;
                 return (
                   <label

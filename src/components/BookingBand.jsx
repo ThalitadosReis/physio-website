@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import Button from "../ui/Button";
+import Button from "./ui/Button";
+import { PHONE } from "../data/clinic";
 
 export default function BookingBand() {
   return (
@@ -18,10 +19,10 @@ export default function BookingBand() {
           <p className="mt-5 max-w-[46ch] font-ui text-base leading-relaxed text-mauve-200 md:text-lg">
             Choose a treatment and a time online, or call us on{" "}
             <a
-              href="tel:+41761234567"
+              href={PHONE.href}
               className="whitespace-nowrap text-white underline decoration-mauve-500 underline-offset-4 transition-colors hover:decoration-white"
             >
-              +41 76 123 45 67
+              {PHONE.label}
             </a>
             .
           </p>

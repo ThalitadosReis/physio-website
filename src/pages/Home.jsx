@@ -1,9 +1,9 @@
 import Hero from "../components/home/Hero";
 import FirstVisit from "../components/home/FirstVisit";
 import Treatments from "../components/home/Treatments";
-import Practitioner from "../components/home/Practitioner";
+import Practitioner from "../components/Practitioner";
 import BeforeYouBook from "../components/home/BeforeYouBook";
-import BookingBand from "../components/home/BookingBand";
+import BookingBand from "../components/BookingBand";
 
 export default function Homepage() {
   return (

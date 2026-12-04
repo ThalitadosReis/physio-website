@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
-import { practitionerPortraitImage, coverSizes } from "../../lib/images";
-import Button from "../ui/Button";
+import { practitionerPortraitImage, coverSizes } from "../lib/images";
+import Button from "./ui/Button";
 
-// TODO(content): replace the name and bio with the practitioner's real
-// details, and add qualifications and registrations once confirmed.
 export default function Practitioner({ full = false }) {
   return (
     <section
